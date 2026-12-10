@@ -606,7 +606,7 @@
         </div>
 
         <!-- Crisp White QR Code Card Framed in Marigold Gold -->
-        <div class="bg-white rounded-2xl p-5 text-center shadow-xl border-4 border-amber-400 max-w-xs mx-auto">
+        <div id="swish-qr-section" class="bg-white rounded-2xl p-5 text-center shadow-xl border-4 border-amber-400 max-w-xs mx-auto scroll-mt-24">
           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-extrabold mb-3 border border-emerald-200">
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
             SWISH QR &bull; AMOUNT LOCKED
@@ -999,6 +999,14 @@
 
       showsBtn.classList.remove(...activeClasses);
       showsBtn.classList.add(...inactiveClasses);
+
+      // Land on the Swish QR / barcode, not the top of the page
+      requestAnimationFrame(() => {
+        document.getElementById("swish-qr-section")?.scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+      });
     } else {
       swishPanel.classList.add("hidden");
       showsPanel.classList.remove("hidden");
@@ -1008,9 +1016,9 @@
 
       swishBtn.classList.remove(...activeClasses);
       swishBtn.classList.add(...inactiveClasses);
-    }
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }
 
   /**
