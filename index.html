@@ -7,7 +7,9 @@
   <meta name="description" content="Hindi Stand-Up Comedy Night in Stockholm featuring Atharva, Abhishek, and Ilu. Saturday, 19th Dec 2026 at The South Indian, Rådmansgatan 52." />
 
   <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+  <!-- QR code generator for dynamic Swish payment links (amount + message) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <!-- Google Fonts: Rozha One & Yatra One for theatrical Bollywood display typography, paired with Poppins -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -17,11 +19,11 @@
   <!-- =====================================================================
        ORGANIZER CONFIGURATION GUIDE (HOW TO CUSTOMIZE YOUR PAGE):
        1. Scroll down to the <script> tag at the bottom of this file.
-       2. Update `CONFIG.swishNumberDisplay` & `CONFIG.swishNumberRaw` with your real Swish number.
-       3. Update `CONFIG.ticketPriceSEK` with your exact ticket price (default: 150).
-       4. Update `CONFIG.swishQrImageUrl` with the path/URL to your static Swish QR PNG
-          (e.g., "./swish-qr.png" once uploaded alongside index.html).
+       2. Update `CONFIG.swishNumberRaw` with your real Swish number (digits).
+       3. Update `CONFIG.ticketPriceSEK` with your exact ticket price.
+       4. Update contact fields (`contactPhone`, `contactEmail`).
        5. Guest-list emails use Web3Forms via `CONFIG.web3formsAccessKey`.
+          The payment QR is generated live with the selected ticket amount.
        ===================================================================== -->
 
   <script>
@@ -516,40 +518,15 @@
       <div class="space-y-3">
         <div class="rounded-2xl bg-black/30 border border-white/10 p-3.5 flex items-center justify-between gap-3">
           <div>
-            <p class="text-sm font-bold text-white">English Comedy Open Mic Spots</p>
-            <p class="text-xs text-amber-200/80 mt-0.5">Big Ben Pub &bull; Folkungagatan 97, Södermalm</p>
+            <p class="text-sm font-bold text-white">Desi Comedy Showcase</p>
+            <p class="text-xs text-amber-200/80 mt-0.5">Cafe Mumbai Tadka &bull; Stockholm &bull; Date TBA</p>
           </div>
-          <span class="px-2.5 py-1 rounded-lg bg-amber-400/15 text-amber-300 text-xs font-bold shrink-0">
-              Weekly Spots
-            </span>
-        </div>
-
-        <div class="rounded-2xl bg-black/30 border border-white/10 p-3.5 flex items-center justify-between gap-3">
-          <div>
-            <p class="text-sm font-bold text-white">Desi Comedy Showcase — Winter 2027</p>
-            <p class="text-xs text-amber-200/80 mt-0.5">Central Stockholm &bull; Lineup &amp; Venue TBA</p>
-          </div>
-          <span class="px-2.5 py-1 rounded-lg bg-white/10 text-amber-100 text-xs font-semibold shrink-0">
-              Coming Soon
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 text-xs font-bold shrink-0">
+              Upcoming
             </span>
         </div>
       </div>
 
-      <div class="mt-4 text-center">
-        <a
-            href="https://www.instagram.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-400/20 to-pink-500/20 hover:from-amber-400/30 hover:to-pink-500/30 border border-amber-400/40 text-xs font-bold text-amber-200 transition"
-        >
-          <svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
-            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
-            <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
-          </svg>
-          Follow on Instagram for Reel Drops &amp; Updates
-        </a>
-      </div>
     </section>
   </main>
 
@@ -632,46 +609,33 @@
         <div class="bg-white rounded-2xl p-5 text-center shadow-xl border-4 border-amber-400 max-w-xs mx-auto">
           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-extrabold mb-3 border border-emerald-200">
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            SWISH PAYMENT QR
+            SWISH QR &bull; AMOUNT LOCKED
           </div>
 
-          <!-- QR Image Wrapper -->
+          <!-- Dynamic QR: regenerates when ticket count changes -->
           <div id="qr-image-container" class="relative w-48 h-48 mx-auto rounded-xl border-2 border-amber-500/30 p-2 bg-white flex items-center justify-center overflow-hidden">
-            <img
-                id="swish-qr-img"
-                src=""
-                alt="Swish QR Code for Comedy Night with Desis"
-                class="w-full h-full object-contain hidden"
-            />
-            <!-- High-Contrast QR SVG Placeholder until organizer attaches real QR PNG -->
-            <div id="swish-qr-placeholder" class="w-full h-full flex flex-col items-center justify-center text-slate-900">
-              <svg class="w-36 h-36 text-slate-900" viewBox="0 0 100 100" fill="currentColor">
-                <path d="M10 10h25v25H10V10zm5 5v15h15V15H15zm4 4h7v7h-7v-7z"/>
-                <path d="M65 10h25v25H65V10zm5 5v15h15V15H70zm4 4h7v7h-7v-7z"/>
-                <path d="M10 65h25v25H10V65zm5 5v15h15V70H15zm4 4h7v7h-7v-7z"/>
-                <rect x="42" y="10" width="6" height="6"/><rect x="52" y="10" width="6" height="6"/>
-                <rect x="42" y="20" width="6" height="12"/><rect x="52" y="24" width="6" height="6"/>
-                <rect x="10" y="42" width="12" height="6"/><rect x="28" y="42" width="6" height="12"/>
-                <rect x="65" y="42" width="10" height="6"/><rect x="82" y="42" width="8" height="12"/>
-                <rect x="42" y="65" width="6" height="10"/><rect x="52" y="70" width="12" height="6"/>
-                <rect x="70" y="65" width="8" height="8"/><rect x="82" y="78" width="8" height="12"/>
-                <rect x="65" y="82" width="10" height="8"/>
-              </svg>
-              <span class="text-[10px] font-bold text-slate-500 mt-0.5">Set CONFIG.swishQrImageUrl</span>
-            </div>
+            <div id="swish-qr-code" class="flex items-center justify-center [&_img]:max-w-full [&_canvas]:max-w-full" aria-label="Swish QR with pre-filled amount"></div>
           </div>
 
           <p class="mt-3 text-xs font-extrabold text-slate-800">
-            Scan with Swish on another device
+            Amount updates with your ticket count
           </p>
-          <p class="text-[11px] text-slate-500 mt-0.5">
-            Browsing on your phone? Copy the number below &darr;
+          <p class="text-[11px] text-slate-500 mt-0.5" id="qr-amount-caption">
+            Scan to pay 198 SEK
           </p>
+
+          <a
+              id="open-swish-btn"
+              href="#"
+              class="mt-3 w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-extrabold transition"
+          >
+            Open Swish with amount
+          </a>
 
           <button
               type="button"
               onclick="downloadQrCode(event)"
-              class="mt-3 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold transition cursor-pointer"
+              class="mt-2 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold transition cursor-pointer"
           >
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -682,37 +646,10 @@
           </button>
         </div>
 
-        <!-- Mobile-Friendly One-Click Copy Swish Number Box -->
-        <div class="mt-5 rounded-2xl bg-black/45 border border-amber-400/30 p-4">
-          <div class="flex items-center justify-between gap-2 mb-1.5">
-            <span class="text-xs font-bold uppercase tracking-wider text-amber-200/80">Swish Number (Mobile-Friendly)</span>
-            <span class="text-xs font-extrabold text-emerald-400" id="copy-amount-reminder">Pay 300 SEK</span>
-          </div>
-
-          <div class="flex items-center justify-between gap-2 bg-rose-950 border border-amber-400/35 rounded-xl p-2.5 pl-3.5">
-              <span id="swish-number-text" class="font-mono text-lg sm:text-xl font-extrabold tracking-wide text-white select-all">
-                07X-XXX XX XX
-              </span>
-            <button
-                id="copy-swish-btn"
-                type="button"
-                onclick="copySwishNumber()"
-                class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 transition shrink-0 cursor-pointer shadow-md"
-            >
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
-                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
-              </svg>
-              <span id="copy-btn-label">Copy Swish Number</span>
-            </button>
-          </div>
-          <input type="text" id="hidden-swish-input" value="0700000000" class="sr-only" aria-hidden="true" readonly />
-        </div>
-
         <!-- Pre-Formatted Swish Message Helper with One-Click Copy -->
         <div class="mt-3 rounded-2xl bg-black/45 border border-amber-400/30 p-4">
           <div class="flex items-center justify-between gap-2 mb-1.5">
-            <span class="text-xs font-bold uppercase tracking-wider text-amber-200/80">Swish Message to Paste</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-200/80">Swish Message (pre-filled in QR)</span>
             <span class="text-[11px] text-amber-300">Auto-updates with tickets</span>
           </div>
 
@@ -738,15 +675,15 @@
           <ol class="space-y-2 text-xs sm:text-sm text-amber-100/90">
             <li class="flex items-start gap-2.5">
               <span class="w-5 h-5 rounded-full bg-amber-400 text-rose-950 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
-              <span>Scan the QR code or tap <strong class="text-white">Copy Swish Number</strong> on your phone.</span>
+              <span>Pick your tickets, then tap <strong class="text-white">Open Swish with amount</strong> (or scan the QR from another phone).</span>
             </li>
             <li class="flex items-start gap-2.5">
               <span class="w-5 h-5 rounded-full bg-amber-400 text-rose-950 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
-              <span>Swish the total amount: <strong class="text-emerald-400" id="step-total-sek">300 SEK</strong>.</span>
+              <span>Confirm the locked amount: <strong class="text-emerald-400" id="step-total-sek">198 SEK</strong>.</span>
             </li>
             <li class="flex items-start gap-2.5">
               <span class="w-5 h-5 rounded-full bg-amber-400 text-rose-950 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
-              <span>Include <strong class="text-amber-200" id="step-msg-example">"2x Comedy Dec 19 - Your Name"</strong> in the message.</span>
+              <span>Edit the message if needed to match your name: <strong class="text-amber-200" id="step-msg-example">"2x Comedy Dec 19 - Your Name"</strong>.</span>
             </li>
             <li class="flex items-start gap-2.5">
               <span class="w-5 h-5 rounded-full bg-amber-400 text-rose-950 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
@@ -854,10 +791,38 @@
 
   </section>
 
+  <!-- Contact info -->
+  <section class="mt-10 rounded-3xl bg-rose-950/85 border border-amber-400/40 p-5 shadow-xl">
+    <span class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-amber-400">Contact</span>
+    <h3 class="font-display text-xl text-amber-200 mt-0.5">Questions about the show?</h3>
+    <p class="text-xs text-amber-200/80 mt-0.5 mb-4">Reach the organizers for ticket help, group bookings, or door issues.</p>
+
+    <div class="space-y-2.5">
+      <a id="contact-phone-link" href="tel:0737308509" class="flex items-center gap-3 rounded-2xl bg-black/35 border border-amber-400/25 px-3.5 py-3 hover:bg-black/50 hover:border-amber-400/45 transition">
+        <span class="w-9 h-9 rounded-xl bg-amber-400/15 border border-amber-400/35 flex items-center justify-center text-amber-300 shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.81.36 1.6.68 2.35a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.75.32 1.54.55 2.35.68A2 2 0 0 1 22 16.92z"/></svg>
+        </span>
+        <span class="text-left min-w-0">
+          <span class="block text-[10px] font-bold uppercase tracking-wider text-amber-200/70">Phone / WhatsApp</span>
+          <span id="contact-phone-text" class="block text-sm font-extrabold text-white truncate">0737308509</span>
+        </span>
+      </a>
+
+      <a id="contact-email-link" href="mailto:comedynightswithdesis@gmail.com" class="flex items-center gap-3 rounded-2xl bg-black/35 border border-amber-400/25 px-3.5 py-3 hover:bg-black/50 hover:border-amber-400/45 transition">
+        <span class="w-9 h-9 rounded-xl bg-teal-500/15 border border-teal-400/35 flex items-center justify-center text-teal-300 shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        </span>
+        <span class="text-left min-w-0">
+          <span class="block text-[10px] font-bold uppercase tracking-wider text-amber-200/70">Email</span>
+          <span id="contact-email-text" class="block text-sm font-extrabold text-white truncate">comedynightswithdesis@gmail.com</span>
+        </span>
+      </a>
+    </div>
+  </section>
+
   <!-- Footer -->
-  <footer class="mt-10 pt-6 border-t border-amber-400/20 text-center text-xs text-amber-200/75 space-y-1.5">
+  <footer class="mt-8 pt-6 border-t border-amber-400/20 text-center text-xs text-amber-200/75 space-y-1.5">
     <p class="font-desi tracking-wider text-sm text-amber-300">COMEDY NIGHT WITH DESIS &bull; STOCKHOLM</p>
-    <p>The South Indian &bull; Rådmansgatan 52, 113 57 Stockholm</p>
   </footer>
 
 </div>
@@ -884,31 +849,81 @@
    * Replace these values with your actual Swish details before publishing!
    */
   const CONFIG = {
-    // Displayed formatted Swish number (e.g., "070-123 45 67" or "123 456 78 90")
-    swishNumberDisplay: "0737308509",
-    // Clean digits copied to clipboard when user taps "Copy Swish Number"
-    swishNumberRaw: "0700000000",
+    // Swish number used in payment deep links / QR (digits only)
+    swishNumberRaw: "0737308509",
     // Ticket price in Swedish Kronor (SEK)
     ticketPriceSEK: 99,
-    // Path or URL to your static Swish QR PNG (leave empty "" to show the built-in placeholder)
-    swishQrImageUrl: "swish-qr.jpeg",
     // Web3Forms access key — guest-list confirmations are emailed to your inbox
-    web3formsAccessKey: "2f78ea64-7954-4817-bd2c-037a42fbed28"
+    web3formsAccessKey: "2f78ea64-7954-4817-bd2c-037a42fbed28",
+    // Public contact details
+    contactPhone: "0737308509",
+    contactEmail: "comedynightswithdesis@gmail.com"
   };
 
   let currentTickets = 2;
   let toastTimer = null;
+  let latestSwishPaymentUrl = "";
+
+  /**
+   * Convert a Swedish mobile / Swish number to international digits without "+"
+   * e.g. 0737308509 → 46737308509 (required by Swish payment links)
+   */
+  function toSwishInternationalNumber(raw) {
+    const digits = String(raw || "").replace(/\D/g, "");
+    if (digits.startsWith("46")) return digits;
+    if (digits.startsWith("0")) return `46${digits.slice(1)}`;
+    return digits;
+  }
+
+  /**
+   * Build official Swish prefill URL with locked amount + editable message
+   * Spec: https://app.swish.nu/1/p/sw/?sw=...&amt=...&msg=...&edit=msg
+   */
+  function buildSwishPaymentUrl(totalSEK, message) {
+    const params = new URLSearchParams({
+      sw: toSwishInternationalNumber(CONFIG.swishNumberRaw),
+      amt: Number(totalSEK).toFixed(1),
+      msg: message,
+      edit: "msg"
+    });
+    return `https://app.swish.nu/1/p/sw/?${params.toString()}`;
+  }
+
+  /**
+   * Draw a QR that encodes the current Swish payment URL (amount included)
+   */
+  function updateSwishQr(paymentUrl) {
+    const holder = document.getElementById("swish-qr-code");
+    if (!holder) return;
+
+    if (typeof QRCode === "undefined") {
+      // Fallback image API if the QR script failed to load
+      holder.innerHTML = "";
+      const img = document.createElement("img");
+      img.width = 176;
+      img.height = 176;
+      img.alt = "Swish QR with pre-filled amount";
+      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=176x176&ecc=M&margin=8&data=${encodeURIComponent(paymentUrl)}`;
+      holder.appendChild(img);
+      return;
+    }
+
+    holder.innerHTML = "";
+    new QRCode(holder, {
+      text: paymentUrl,
+      width: 176,
+      height: 176,
+      colorDark: "#111827",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  }
 
   /**
    * Initialize page values from CONFIG on load
    */
   window.addEventListener("DOMContentLoaded", () => {
     try {
-      const swishDisplayEl = document.getElementById("swish-number-text");
-      const hiddenInputEl = document.getElementById("hidden-swish-input");
-      if (swishDisplayEl) swishDisplayEl.textContent = CONFIG.swishNumberDisplay;
-      if (hiddenInputEl) hiddenInputEl.value = CONFIG.swishNumberRaw;
-
       const accessKeyInput = document.getElementById("web3forms-access-key");
       if (accessKeyInput) accessKeyInput.value = CONFIG.web3formsAccessKey;
 
@@ -924,18 +939,18 @@
         });
       }
 
-      if (CONFIG.swishQrImageUrl && CONFIG.swishQrImageUrl.trim() !== "") {
-        const qrImg = document.getElementById("swish-qr-img");
-        const qrPlaceholder = document.getElementById("swish-qr-placeholder");
-        qrImg.src = CONFIG.swishQrImageUrl;
-        qrImg.onload = () => {
-          qrImg.classList.remove("hidden");
-          qrPlaceholder.classList.add("hidden");
-        };
-        qrImg.onerror = () => {
-          qrImg.classList.add("hidden");
-          qrPlaceholder.classList.remove("hidden");
-        };
+      // Fill contact section from CONFIG
+      const phoneLink = document.getElementById("contact-phone-link");
+      const phoneText = document.getElementById("contact-phone-text");
+      if (phoneLink && phoneText) {
+        phoneLink.href = `tel:${CONFIG.contactPhone.replace(/\s/g, "")}`;
+        phoneText.textContent = CONFIG.contactPhone;
+      }
+      const emailLink = document.getElementById("contact-email-link");
+      const emailText = document.getElementById("contact-email-text");
+      if (emailLink && emailText) {
+        emailLink.href = `mailto:${CONFIG.contactEmail}`;
+        emailText.textContent = CONFIG.contactEmail;
       }
 
       renderTicketTotals();
@@ -1025,13 +1040,12 @@
   }
 
   /**
-   * Update UI totals & pre-formatted Swish message across the Swish payment tab
+   * Update UI totals, Swish prefill link, and dynamic QR across the payment tab
    */
   function renderTicketTotals() {
     const totalSEK = currentTickets * CONFIG.ticketPriceSEK;
     document.getElementById("ticket-count-display").textContent = currentTickets;
     document.getElementById("total-sek-display").textContent = `${totalSEK} SEK`;
-    document.getElementById("copy-amount-reminder").textContent = `Pay ${totalSEK} SEK`;
     document.getElementById("step-total-sek").textContent = `${totalSEK} SEK`;
 
     const typedName = (document.getElementById("guest-name")?.value || "").trim();
@@ -1041,6 +1055,14 @@
     document.getElementById("swish-message-preview").textContent = formattedMessage;
     document.getElementById("hidden-msg-input").value = formattedMessage;
     document.getElementById("step-msg-example").textContent = `"${formattedMessage}"`;
+
+    const qrCaption = document.getElementById("qr-amount-caption");
+    if (qrCaption) qrCaption.textContent = `Scan to pay ${totalSEK} SEK`;
+
+    latestSwishPaymentUrl = buildSwishPaymentUrl(totalSEK, formattedMessage);
+    const openBtn = document.getElementById("open-swish-btn");
+    if (openBtn) openBtn.href = latestSwishPaymentUrl;
+    updateSwishQr(latestSwishPaymentUrl);
 
     const guestTicketsSelect = document.getElementById("guest-tickets");
     if (guestTicketsSelect && currentTickets <= 5) {
@@ -1057,33 +1079,6 @@
     inputElement.setSelectionRange(0, 99999);
     document.execCommand("copy");
     inputElement.classList.add("sr-only");
-  }
-
-  /**
-   * Copy Swish number to clipboard with instant visual feedback & toast
-   */
-  function copySwishNumber() {
-    const hiddenInput = document.getElementById("hidden-swish-input");
-    const copyBtn = document.getElementById("copy-swish-btn");
-    const copyLabel = document.getElementById("copy-btn-label");
-
-    try {
-      copyFromInput(hiddenInput);
-    } catch (err) {
-      console.error("Copy failed:", err);
-    }
-
-    const originalText = copyLabel.textContent;
-    copyLabel.textContent = "Copied!";
-    copyBtn.classList.remove("bg-emerald-500", "hover:bg-emerald-400");
-    copyBtn.classList.add("bg-amber-400");
-    showToast(`Swish number ${CONFIG.swishNumberDisplay} copied!`);
-
-    setTimeout(() => {
-      copyLabel.textContent = originalText;
-      copyBtn.classList.remove("bg-amber-400");
-      copyBtn.classList.add("bg-emerald-500", "hover:bg-emerald-400");
-    }, 2200);
   }
 
   /**
@@ -1109,20 +1104,27 @@
   }
 
   /**
-   * Allow mobile users to download/save the QR image
+   * Allow mobile users to download/save the dynamic QR image
    */
   function downloadQrCode(evt) {
-    const qrImg = document.getElementById("swish-qr-img");
-    if (qrImg && !qrImg.classList.contains("hidden") && qrImg.src) {
+    const holder = document.getElementById("swish-qr-code");
+    const img = holder?.querySelector("img");
+    const canvas = holder?.querySelector("canvas");
+    let href = "";
+
+    if (img && img.src) href = img.src;
+    else if (canvas) href = canvas.toDataURL("image/png");
+
+    if (href) {
       const link = document.createElement("a");
-      link.href = qrImg.src;
-      link.download = "Comedy-Night-Desis-Swish-QR.png";
+      link.href = href;
+      link.download = `Comedy-Night-Desis-Swish-${currentTickets}x.png`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      showToast("Swish QR saved to your device!");
+      showToast("Swish QR saved — amount is included!");
     } else {
-      showToast("Tip: Tap 'Copy Swish Number' below to pay on mobile!");
+      showToast("Tip: Tap 'Open Swish with amount' to pay on mobile!");
     }
   }
 
