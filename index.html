@@ -625,6 +625,10 @@
             Then enter <span id="qr-amount-hint">198 SEK</span> in Swish
           </p>
 
+          <p class="mt-3 font-mono text-base font-extrabold tracking-wide text-slate-900" id="swish-number-display">
+            +46767541842
+          </p>
+
           <button
               id="open-swish-btn"
               type="button"
@@ -632,6 +636,14 @@
               class="mt-3 w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 text-sm font-extrabold transition cursor-pointer"
           >
             Open Swish
+          </button>
+
+          <button
+              type="button"
+              onclick="copySwishNumberFallback()"
+              class="mt-2 w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition cursor-pointer"
+          >
+            Copy number (+46767541842)
           </button>
 
           <button
@@ -800,13 +812,13 @@
     <p class="text-xs text-amber-200/80 mt-0.5 mb-4">Reach the organizers for ticket help, group bookings, or door issues.</p>
 
     <div class="space-y-2.5">
-      <a id="contact-phone-link" href="tel:0737308509" class="flex items-center gap-3 rounded-2xl bg-black/35 border border-amber-400/25 px-3.5 py-3 hover:bg-black/50 hover:border-amber-400/45 transition">
+      <a id="contact-phone-link" href="tel:+46767541842" class="flex items-center gap-3 rounded-2xl bg-black/35 border border-amber-400/25 px-3.5 py-3 hover:bg-black/50 hover:border-amber-400/45 transition">
         <span class="w-9 h-9 rounded-xl bg-amber-400/15 border border-amber-400/35 flex items-center justify-center text-amber-300 shrink-0">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.81.36 1.6.68 2.35a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.75.32 1.54.55 2.35.68A2 2 0 0 1 22 16.92z"/></svg>
         </span>
         <span class="text-left min-w-0">
           <span class="block text-[10px] font-bold uppercase tracking-wider text-amber-200/70">Phone / WhatsApp</span>
-          <span id="contact-phone-text" class="block text-sm font-extrabold text-white truncate">0737308509</span>
+          <span id="contact-phone-text" class="block text-sm font-extrabold text-white truncate">+46 76 754 18 42</span>
         </span>
       </a>
 
@@ -851,14 +863,16 @@
    * Replace these values with your actual Swish details before publishing!
    */
   const CONFIG = {
-    // Swish number used in payment deep links / QR (digits only)
-    swishNumberRaw: "0737308509",
+    // Must match the working QR (decoded payload: A+46767541842)
+    swishNumberDisplay: "+46767541842",
+    swishNumberRaw: "0767541842",
+    swishNumberIntl: "46767541842",
     // Ticket price in Swedish Kronor (SEK)
     ticketPriceSEK: 99,
     // Web3Forms access key — guest-list confirmations are emailed to your inbox
     web3formsAccessKey: "2f78ea64-7954-4817-bd2c-037a42fbed28",
     // Public contact details
-    contactPhone: "0737308509",
+    contactPhone: "+46767541842",
     contactEmail: "comedynightswithdesis@gmail.com"
   };
 
@@ -866,32 +880,27 @@
   let toastTimer = null;
 
   /**
-   * Digits-only Swish number as stored in CONFIG (e.g. 0737308509)
+   * Same Type A payload as the working swish-qr.jpeg barcode: A+46767541842
    */
-  function getSwishPayeeDigits() {
-    return String(CONFIG.swishNumberRaw || "").replace(/\D/g, "");
+  function getSwishQrPayload() {
+    return `A+${CONFIG.swishNumberIntl}`;
   }
 
   /**
-   * Build a Swish app deep-link that pre-fills the payee only (no amount locked).
-   * Format: swish://payment?data=<url-encoded JSON>
-   * This is what the Swish app accepts on phones; app.swish.nu was showing "Incorrect link".
+   * Official Swish prefill URL — same number as the barcode (no amount locked)
    */
   function buildSwishOpenUrl() {
-    const payload = {
-      version: 1,
-      payee: { value: getSwishPayeeDigits() }
-    };
-    return `swish://payment?data=${encodeURIComponent(JSON.stringify(payload))}`;
+    return `https://app.swish.nu/1/p/sw/?sw=${CONFIG.swishNumberIntl}`;
   }
 
   /**
-   * Copy Swish number to clipboard (fallback when deep-link fails)
+   * Copy the same number the barcode uses
    */
   function copySwishNumberFallback() {
+    const value = CONFIG.swishNumberDisplay;
     try {
       const input = document.createElement("input");
-      input.value = getSwishPayeeDigits();
+      input.value = value;
       input.setAttribute("readonly", "");
       input.style.position = "absolute";
       input.style.left = "-9999px";
@@ -900,26 +909,34 @@
       input.setSelectionRange(0, 99999);
       document.execCommand("copy");
       document.body.removeChild(input);
-      showToast(`Swish number ${getSwishPayeeDigits()} copied — paste in Swish`);
+      showToast(`${value} copied — paste in Swish`);
     } catch (err) {
-      showToast(`Open Swish and pay ${getSwishPayeeDigits()}`);
+      showToast(`Open Swish and pay ${value}`);
     }
   }
 
   /**
-   * Open Swish with the receiver number pre-filled (amount left blank for the payer).
+   * Open Swish to the same number as the QR barcode (A+46767541842).
+   * Uses the official https prefill link; falls back to copying the number.
    */
   function openSwishApp() {
     const totalSEK = currentTickets * CONFIG.ticketPriceSEK;
-    showToast(`Opening Swish — enter ${totalSEK} SEK`);
+    showToast(`Opening Swish — pay ${CONFIG.swishNumberDisplay}, enter ${totalSEK} SEK`);
 
-    window.location.href = buildSwishOpenUrl();
+    // Prefer a real <a> navigation — more reliable for iOS Universal Links than location.href alone
+    const url = buildSwishOpenUrl();
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.rel = "noopener";
+    anchor.style.display = "none";
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
 
-    // If still on this page, deep-link failed — copy number instead
     setTimeout(() => {
       if (document.hidden) return;
       copySwishNumberFallback();
-    }, 1800);
+    }, 2000);
   }
 
   /**
@@ -942,13 +959,15 @@
         });
       }
 
-      // Fill contact section from CONFIG
+      // Fill contact + Swish number display from CONFIG (same as barcode)
       const phoneLink = document.getElementById("contact-phone-link");
       const phoneText = document.getElementById("contact-phone-text");
       if (phoneLink && phoneText) {
         phoneLink.href = `tel:${CONFIG.contactPhone.replace(/\s/g, "")}`;
         phoneText.textContent = CONFIG.contactPhone;
       }
+      const swishDisplay = document.getElementById("swish-number-display");
+      if (swishDisplay) swishDisplay.textContent = CONFIG.swishNumberDisplay;
       const emailLink = document.getElementById("contact-email-link");
       const emailText = document.getElementById("contact-email-text");
       if (emailLink && emailText) {
