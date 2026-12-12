@@ -8,9 +8,6 @@
 
   <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-  <!-- QR code generator for dynamic Swish payment links (amount + message) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-
   <!-- Google Fonts: Rozha One & Yatra One for theatrical Bollywood display typography, paired with Poppins -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -609,19 +606,23 @@
         <div id="swish-qr-section" class="bg-white rounded-2xl p-5 text-center shadow-xl border-4 border-amber-400 max-w-xs mx-auto scroll-mt-24">
           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-extrabold mb-3 border border-emerald-200">
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            SWISH QR &bull; AMOUNT LOCKED
+            SWISH PAYMENT QR
           </div>
 
-          <!-- Dynamic QR: regenerates when ticket count changes -->
           <div id="qr-image-container" class="relative w-48 h-48 mx-auto rounded-xl border-2 border-amber-500/30 p-2 bg-white flex items-center justify-center overflow-hidden">
-            <div id="swish-qr-code" class="flex items-center justify-center [&_img]:max-w-full [&_canvas]:max-w-full" aria-label="Swish QR with pre-filled amount"></div>
+            <img
+                id="swish-qr-img"
+                src="swish-qr.jpeg"
+                alt="Swish QR Code for Comedy Night with Desis"
+                class="w-full h-full object-contain"
+            />
           </div>
 
           <p class="mt-3 text-xs font-extrabold text-slate-800">
-            Amount updates with your ticket count
+            Scan with Swish on another device
           </p>
           <p class="text-[11px] text-slate-500 mt-0.5" id="qr-amount-caption">
-            Scan to pay 198 SEK
+            Then enter <span id="qr-amount-hint">198 SEK</span> in Swish
           </p>
 
           <a
@@ -629,7 +630,7 @@
               href="#"
               class="mt-3 w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-extrabold transition"
           >
-            Open Swish with amount
+            Open Swish
           </a>
 
           <button
@@ -649,7 +650,7 @@
         <!-- Pre-Formatted Swish Message Helper with One-Click Copy -->
         <div class="mt-3 rounded-2xl bg-black/45 border border-amber-400/30 p-4">
           <div class="flex items-center justify-between gap-2 mb-1.5">
-            <span class="text-xs font-bold uppercase tracking-wider text-amber-200/80">Swish Message (pre-filled in QR)</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-200/80">Swish Message to Paste</span>
             <span class="text-[11px] text-amber-300">Auto-updates with tickets</span>
           </div>
 
@@ -675,15 +676,15 @@
           <ol class="space-y-2 text-xs sm:text-sm text-amber-100/90">
             <li class="flex items-start gap-2.5">
               <span class="w-5 h-5 rounded-full bg-amber-400 text-rose-950 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
-              <span>Pick your tickets, then tap <strong class="text-white">Open Swish with amount</strong> (or scan the QR from another phone).</span>
+              <span>Pick your tickets, then tap <strong class="text-white">Open Swish</strong> (or scan the QR from another phone).</span>
             </li>
             <li class="flex items-start gap-2.5">
               <span class="w-5 h-5 rounded-full bg-amber-400 text-rose-950 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
-              <span>Confirm the locked amount: <strong class="text-emerald-400" id="step-total-sek">198 SEK</strong>.</span>
+              <span>Enter the amount: <strong class="text-emerald-400" id="step-total-sek">198 SEK</strong>.</span>
             </li>
             <li class="flex items-start gap-2.5">
               <span class="w-5 h-5 rounded-full bg-amber-400 text-rose-950 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
-              <span>Edit the message if needed to match your name: <strong class="text-amber-200" id="step-msg-example">"2x Comedy Dec 19 - Your Name"</strong>.</span>
+              <span>Paste this message: <strong class="text-amber-200" id="step-msg-example">"2x Comedy Dec 19 - Your Name"</strong>.</span>
             </li>
             <li class="flex items-start gap-2.5">
               <span class="w-5 h-5 rounded-full bg-amber-400 text-rose-950 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
@@ -862,7 +863,6 @@
 
   let currentTickets = 2;
   let toastTimer = null;
-  let latestSwishPaymentUrl = "";
 
   /**
    * Convert a Swedish mobile / Swish number to international digits without "+"
@@ -876,47 +876,11 @@
   }
 
   /**
-   * Build official Swish prefill URL with locked amount + editable message
-   * Spec: https://app.swish.nu/1/p/sw/?sw=...&amt=...&msg=...&edit=msg
+   * Simple Swish link — number only, no amount/message locked
    */
-  function buildSwishPaymentUrl(totalSEK, message) {
-    const params = new URLSearchParams({
-      sw: toSwishInternationalNumber(CONFIG.swishNumberRaw),
-      amt: Number(totalSEK).toFixed(1),
-      msg: message,
-      edit: "msg"
-    });
-    return `https://app.swish.nu/1/p/sw/?${params.toString()}`;
-  }
-
-  /**
-   * Draw a QR that encodes the current Swish payment URL (amount included)
-   */
-  function updateSwishQr(paymentUrl) {
-    const holder = document.getElementById("swish-qr-code");
-    if (!holder) return;
-
-    if (typeof QRCode === "undefined") {
-      // Fallback image API if the QR script failed to load
-      holder.innerHTML = "";
-      const img = document.createElement("img");
-      img.width = 176;
-      img.height = 176;
-      img.alt = "Swish QR with pre-filled amount";
-      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=176x176&ecc=M&margin=8&data=${encodeURIComponent(paymentUrl)}`;
-      holder.appendChild(img);
-      return;
-    }
-
-    holder.innerHTML = "";
-    new QRCode(holder, {
-      text: paymentUrl,
-      width: 176,
-      height: 176,
-      colorDark: "#111827",
-      colorLight: "#ffffff",
-      correctLevel: QRCode.CorrectLevel.M
-    });
+  function buildSwishOpenUrl() {
+    const sw = toSwishInternationalNumber(CONFIG.swishNumberRaw);
+    return `https://app.swish.nu/1/p/sw/?sw=${sw}`;
   }
 
   /**
@@ -1064,13 +1028,11 @@
     document.getElementById("hidden-msg-input").value = formattedMessage;
     document.getElementById("step-msg-example").textContent = `"${formattedMessage}"`;
 
-    const qrCaption = document.getElementById("qr-amount-caption");
-    if (qrCaption) qrCaption.textContent = `Scan to pay ${totalSEK} SEK`;
+    const amountHint = document.getElementById("qr-amount-hint");
+    if (amountHint) amountHint.textContent = `${totalSEK} SEK`;
 
-    latestSwishPaymentUrl = buildSwishPaymentUrl(totalSEK, formattedMessage);
     const openBtn = document.getElementById("open-swish-btn");
-    if (openBtn) openBtn.href = latestSwishPaymentUrl;
-    updateSwishQr(latestSwishPaymentUrl);
+    if (openBtn) openBtn.href = buildSwishOpenUrl();
 
     const guestTicketsSelect = document.getElementById("guest-tickets");
     if (guestTicketsSelect && currentTickets <= 5) {
@@ -1112,27 +1074,20 @@
   }
 
   /**
-   * Allow mobile users to download/save the dynamic QR image
+   * Allow mobile users to download/save the QR image
    */
   function downloadQrCode(evt) {
-    const holder = document.getElementById("swish-qr-code");
-    const img = holder?.querySelector("img");
-    const canvas = holder?.querySelector("canvas");
-    let href = "";
-
-    if (img && img.src) href = img.src;
-    else if (canvas) href = canvas.toDataURL("image/png");
-
-    if (href) {
+    const qrImg = document.getElementById("swish-qr-img");
+    if (qrImg && qrImg.src) {
       const link = document.createElement("a");
-      link.href = href;
-      link.download = `Comedy-Night-Desis-Swish-${currentTickets}x.png`;
+      link.href = qrImg.src;
+      link.download = "Comedy-Night-Desis-Swish-QR.jpeg";
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      showToast("Swish QR saved — amount is included!");
+      showToast("Swish QR saved to your device!");
     } else {
-      showToast("Tip: Tap 'Open Swish with amount' to pay on mobile!");
+      showToast("Tip: Tap 'Open Swish' to pay on mobile!");
     }
   }
 
