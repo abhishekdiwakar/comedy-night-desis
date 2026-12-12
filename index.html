@@ -715,9 +715,11 @@
                   required
                   inputmode="email"
                   autocomplete="email"
+                  list="guest-email-suggestions"
                   placeholder="you@email.com"
                   class="flex-1 w-full px-3.5 py-3 rounded-xl bg-rose-950/80 border border-emerald-400/35 text-sm text-white placeholder-emerald-200/35 focus:outline-none focus:border-emerald-300 transition"
               />
+              <datalist id="guest-email-suggestions"></datalist>
               <button
                   id="rsvp-submit-btn"
                   type="submit"
@@ -769,13 +771,23 @@
     <p class="text-xs text-amber-200/80 mt-0.5 mb-4">Reach the organizers for ticket help, group bookings, or door issues.</p>
 
     <div class="space-y-2.5">
-      <a id="contact-phone-link" href="tel:+46767541842" class="flex items-center gap-3 rounded-2xl bg-black/35 border border-amber-400/25 px-3.5 py-3 hover:bg-black/50 hover:border-amber-400/45 transition">
+      <a id="contact-phone-link" href="tel:+46737308509" class="flex items-center gap-3 rounded-2xl bg-black/35 border border-amber-400/25 px-3.5 py-3 hover:bg-black/50 hover:border-amber-400/45 transition">
         <span class="w-9 h-9 rounded-xl bg-amber-400/15 border border-amber-400/35 flex items-center justify-center text-amber-300 shrink-0">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.81.36 1.6.68 2.35a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.75.32 1.54.55 2.35.68A2 2 0 0 1 22 16.92z"/></svg>
         </span>
         <span class="text-left min-w-0">
           <span class="block text-[10px] font-bold uppercase tracking-wider text-amber-200/70">Phone / WhatsApp</span>
-          <span id="contact-phone-text" class="block text-sm font-extrabold text-white truncate">+46 76 754 18 42</span>
+          <span id="contact-phone-text" class="block text-sm font-extrabold text-white truncate">+46 73 730 85 09</span>
+        </span>
+      </a>
+
+      <a id="contact-phone-alt-link" href="tel:+46767541842" class="flex items-center gap-3 rounded-2xl bg-black/35 border border-amber-400/25 px-3.5 py-3 hover:bg-black/50 hover:border-amber-400/45 transition">
+        <span class="w-9 h-9 rounded-xl bg-amber-400/15 border border-amber-400/35 flex items-center justify-center text-amber-300 shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.81.36 1.6.68 2.35a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.75.32 1.54.55 2.35.68A2 2 0 0 1 22 16.92z"/></svg>
+        </span>
+        <span class="text-left min-w-0">
+          <span class="block text-[10px] font-bold uppercase tracking-wider text-amber-200/70">Phone / WhatsApp</span>
+          <span id="contact-phone-alt-text" class="block text-sm font-extrabold text-white truncate">+46 76 754 18 42</span>
         </span>
       </a>
 
@@ -829,7 +841,8 @@
     // Web3Forms access key — guest-list confirmations are emailed to your inbox
     web3formsAccessKey: "2f78ea64-7954-4817-bd2c-037a42fbed28",
     // Public contact details
-    contactPhone: "+46767541842",
+    contactPhone: "+46737308509",
+    contactPhoneAlt: "+46767541842",
     contactEmail: "comedynightswithdesis@gmail.com"
   };
 
@@ -900,21 +913,67 @@
     }, 2000);
   }
 
+  const SAVED_EMAILS_KEY = "cnwd_guest_emails";
+
+  /**
+   * Previously entered emails on this device (for autocomplete suggestions)
+   */
+  function getSavedEmails() {
+    try {
+      const raw = localStorage.getItem(SAVED_EMAILS_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list.filter((e) => typeof e === "string" && e.includes("@")) : [];
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function rememberGuestEmail(email) {
+    const normalized = String(email || "").trim().toLowerCase();
+    if (!normalized.includes("@")) return;
+    const next = [normalized, ...getSavedEmails().filter((e) => e !== normalized)].slice(0, 12);
+    try {
+      localStorage.setItem(SAVED_EMAILS_KEY, JSON.stringify(next));
+    } catch (err) {
+      /* ignore quota / private mode */
+    }
+    renderEmailSuggestions();
+  }
+
+  function renderEmailSuggestions() {
+    const list = document.getElementById("guest-email-suggestions");
+    if (!list) return;
+    list.innerHTML = "";
+    getSavedEmails().forEach((email) => {
+      const option = document.createElement("option");
+      option.value = email;
+      list.appendChild(option);
+    });
+  }
+
   /**
    * Initialize page values from CONFIG on load
    */
   window.addEventListener("DOMContentLoaded", () => {
     try {
+      renderEmailSuggestions();
+
       document.querySelectorAll(".js-ticket-price").forEach((el) => {
         el.textContent = CONFIG.ticketPriceSEK;
       });
 
-      // Fill contact + Swish number display from CONFIG (same as barcode)
+      // Fill contact + Swish number display from CONFIG
       const phoneLink = document.getElementById("contact-phone-link");
       const phoneText = document.getElementById("contact-phone-text");
       if (phoneLink && phoneText) {
         phoneLink.href = `tel:${CONFIG.contactPhone.replace(/\s/g, "")}`;
         phoneText.textContent = CONFIG.contactPhone;
+      }
+      const phoneAltLink = document.getElementById("contact-phone-alt-link");
+      const phoneAltText = document.getElementById("contact-phone-alt-text");
+      if (phoneAltLink && phoneAltText && CONFIG.contactPhoneAlt) {
+        phoneAltLink.href = `tel:${CONFIG.contactPhoneAlt.replace(/\s/g, "")}`;
+        phoneAltText.textContent = CONFIG.contactPhoneAlt;
       }
       const swishDisplay = document.getElementById("swish-number-display");
       if (swishDisplay) swishDisplay.textContent = CONFIG.swishNumberDisplay;
@@ -1195,6 +1254,7 @@
       statusEl.classList.add("text-emerald-300");
       statusEl.textContent = "Door pass ready — screenshot it for the door.";
       showToast("Door pass ready!");
+      rememberGuestEmail(email);
       form.reset();
       renderTicketTotals();
     } catch (err) {
