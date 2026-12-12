@@ -19,8 +19,7 @@
        2. Update `CONFIG.swishNumberRaw` with your real Swish number (digits).
        3. Update `CONFIG.ticketPriceSEK` with your exact ticket price.
        4. Update contact fields (`contactPhone`, `contactEmail`).
-       5. Guest-list emails use Web3Forms via `CONFIG.web3formsAccessKey`.
-          The payment QR is generated live with the selected ticket amount.
+       5. Guest door-pass notifies you via Web3Forms (`CONFIG.web3formsAccessKey`).
        ===================================================================== -->
 
   <script>
@@ -556,7 +555,7 @@
             &minus;
           </button>
           <div class="w-14 text-center">
-            <span id="ticket-count-display" class="font-display text-3xl text-white">2</span>
+            <span id="ticket-count-display" class="font-display text-3xl text-white">1</span>
             <span class="block text-[10px] uppercase tracking-wider text-amber-300">Tickets</span>
           </div>
           <button
@@ -571,7 +570,7 @@
 
         <div class="text-right">
           <span class="block text-[11px] uppercase tracking-wider text-amber-200/80">Total to Swish</span>
-          <span id="total-sek-display" class="font-display text-3xl text-emerald-400">300 SEK</span>
+          <span id="total-sek-display" class="font-display text-3xl text-emerald-400">99 SEK</span>
         </div>
       </div>
 
@@ -622,7 +621,7 @@
             Scan with Swish on another device
           </p>
           <p class="text-[11px] text-slate-500 mt-0.5" id="qr-amount-caption">
-            Then enter <span id="qr-amount-hint">198 SEK</span> in Swish
+            Then enter <span id="qr-amount-hint">99 SEK</span> in Swish
           </p>
 
           <p class="mt-3 font-mono text-base font-extrabold tracking-wide text-slate-900" id="swish-number-display">
@@ -680,7 +679,7 @@
               <span id="copy-msg-label">Copy Message</span>
             </button>
           </div>
-          <input type="text" id="hidden-msg-input" value="2x Comedy Dec 19 - " class="sr-only" aria-hidden="true" readonly />
+          <input type="text" id="hidden-msg-input" value="1x Comedy Dec 19 - " class="sr-only" aria-hidden="true" readonly />
         </div>
 
         <!-- Step-by-Step Instructions -->
@@ -689,21 +688,66 @@
           <ol class="space-y-2 text-xs sm:text-sm text-amber-100/90">
             <li class="flex items-start gap-2.5">
               <span class="w-5 h-5 rounded-full bg-amber-400 text-rose-950 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
-              <span>Pick your tickets, then tap <strong class="text-white">Open Swish</strong> (or scan the QR from another phone).</span>
+              <span>Pay <strong class="text-emerald-400" id="step-total-sek">99 SEK</strong> via Swish (scan QR or Open Swish).</span>
             </li>
             <li class="flex items-start gap-2.5">
               <span class="w-5 h-5 rounded-full bg-amber-400 text-rose-950 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
-              <span>Enter the amount: <strong class="text-emerald-400" id="step-total-sek">198 SEK</strong>.</span>
+              <span>Paste this message in Swish: <strong class="text-amber-200" id="step-msg-example">"1x Comedy Dec 19 - Your Name"</strong>.</span>
             </li>
             <li class="flex items-start gap-2.5">
-              <span class="w-5 h-5 rounded-full bg-amber-400 text-rose-950 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
-              <span>Paste this message: <strong class="text-amber-200" id="step-msg-example">"2x Comedy Dec 19 - Your Name"</strong>.</span>
-            </li>
-            <li class="flex items-start gap-2.5">
-              <span class="w-5 h-5 rounded-full bg-amber-400 text-rose-950 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
-              <span>Show your Swish receipt at the door at <strong class="text-white">The South Indian</strong>!</span>
+              <span class="w-5 h-5 rounded-full bg-emerald-400 text-rose-950 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <span>Enter your email below for a door pass.</span>
             </li>
           </ol>
+        </div>
+
+        <!-- Compact door-pass capture (right after payment steps) -->
+        <div id="confirm-spot-section" class="mt-5 rounded-2xl bg-black/40 border border-emerald-400/40 p-4 scroll-mt-24">
+          <form id="rsvp-form" onsubmit="handleSeatConfirmation(event)" class="space-y-3">
+            <label for="guest-email" class="block text-xs font-bold uppercase tracking-wider text-emerald-200">
+              Your email
+            </label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input
+                  id="guest-email"
+                  name="email"
+                  type="email"
+                  required
+                  inputmode="email"
+                  autocomplete="email"
+                  placeholder="you@email.com"
+                  class="flex-1 w-full px-3.5 py-3 rounded-xl bg-rose-950/80 border border-emerald-400/35 text-sm text-white placeholder-emerald-200/35 focus:outline-none focus:border-emerald-300 transition"
+              />
+              <button
+                  id="rsvp-submit-btn"
+                  type="submit"
+                  class="sm:w-auto shrink-0 px-5 py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 active:scale-[0.99] text-rose-950 text-sm font-extrabold shadow-lg transition cursor-pointer disabled:opacity-60 disabled:cursor-wait"
+              >
+                Get door pass
+              </button>
+            </div>
+            <p class="text-[11px] text-amber-100/75">
+              Shows your door pass on screen. Ticket count: <strong id="confirm-ticket-hint" class="text-white">1 × 99 SEK</strong>
+            </p>
+            <p id="rsvp-form-status" class="hidden text-xs font-semibold" role="status" aria-live="polite"></p>
+          </form>
+
+          <div id="booking-confirmation-box" class="hidden mt-4 rounded-2xl bg-emerald-950/90 border-2 border-emerald-400/60 p-4 text-left shadow-lg">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-emerald-400 text-rose-950 flex items-center justify-center shrink-0 mt-0.5">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </div>
+              <div>
+                <h4 class="font-display text-lg text-emerald-300">Door pass ready</h4>
+                <p id="confirmation-details" class="text-xs text-white mt-1 leading-relaxed"></p>
+                <p class="text-[11px] text-amber-200 mt-2">
+                  Screenshot this pass + your Swish payment for the door at <strong>The South Indian</strong> (Sat, 19th Dec · 17:00).
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -713,93 +757,6 @@
         <span class="marquee-bulb"></span><span class="marquee-bulb"></span><span class="marquee-bulb"></span>
         <span class="marquee-bulb"></span><span class="marquee-bulb"></span><span class="marquee-bulb"></span>
         <span class="marquee-bulb"></span><span class="marquee-bulb"></span><span class="marquee-bulb"></span>
-      </div>
-    </div>
-
-    <!-- 3. Quick 'Confirm Your Spot' Guest-List Check-in Card -->
-    <div class="rounded-3xl bg-rose-950/85 border border-amber-400/40 p-5 shadow-xl">
-      <h3 class="font-display text-xl text-amber-200">3. Confirm Your Spot (Guest-List Receipt)</h3>
-      <p class="text-xs text-amber-200/80 mt-0.5 mb-4">
-        Already sent your Swish? Generate an instant on-screen booking pass for smooth door check-in.
-      </p>
-
-      <form id="rsvp-form" onsubmit="handleSeatConfirmation(event)" class="space-y-3">
-        <!-- Web3Forms: sends guest details to your inbox -->
-        <input type="hidden" name="access_key" id="web3forms-access-key" value="" />
-        <input type="hidden" name="subject" value="New Swish Guest — Comedy Night with Desis" />
-        <input type="hidden" name="from_name" value="Comedy Night Guest List" />
-        <input type="checkbox" name="botcheck" class="hidden" style="display:none" tabindex="-1" autocomplete="off" />
-
-        <div>
-          <label for="guest-name" class="block text-xs font-bold text-amber-100 mb-1">Full Name (matching your Swish message)</label>
-          <input
-              id="guest-name"
-              name="name"
-              type="text"
-              required
-              oninput="syncMessageWithName()"
-              placeholder="e.g., Rahul Sharma"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-black/45 border border-amber-400/30 text-sm text-white placeholder-amber-200/40 focus:outline-none focus:border-amber-400 transition"
-          />
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="guest-contact" class="block text-xs font-bold text-amber-100 mb-1">Email <span class="font-normal text-amber-200/70">(or phone)</span></label>
-            <input
-                id="guest-contact"
-                name="email"
-                type="text"
-                required
-                inputmode="email"
-                autocomplete="email"
-                placeholder="rahul@example.com or 07X..."
-                class="w-full px-3.5 py-2.5 rounded-xl bg-black/45 border border-amber-400/30 text-sm text-white placeholder-amber-200/40 focus:outline-none focus:border-amber-400 transition"
-            />
-          </div>
-
-          <div>
-            <label for="guest-tickets" class="block text-xs font-bold text-amber-100 mb-1">Tickets Paid For</label>
-            <select
-                id="guest-tickets"
-                name="tickets"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-rose-950 border border-amber-400/30 text-sm text-white focus:outline-none focus:border-amber-400 transition"
-            >
-              <option value="1">1 Ticket (150 SEK)</option>
-              <option value="2" selected>2 Tickets (300 SEK)</option>
-              <option value="3">3 Tickets (450 SEK)</option>
-              <option value="4">4 Tickets (600 SEK)</option>
-              <option value="5">5 Tickets (750 SEK)</option>
-            </select>
-          </div>
-        </div>
-
-        <button
-            id="rsvp-submit-btn"
-            type="submit"
-            class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 active:scale-[0.99] border border-teal-300/40 text-sm font-extrabold text-white shadow-lg transition cursor-pointer disabled:opacity-60 disabled:cursor-wait"
-        >
-          Confirm My Spot
-        </button>
-        <p id="rsvp-form-status" class="hidden text-xs text-center font-semibold" role="status" aria-live="polite"></p>
-      </form>
-
-      <!-- Instant On-Screen Booking Pass Summary -->
-      <div id="booking-confirmation-box" class="hidden mt-4 rounded-2xl bg-emerald-950/90 border-2 border-emerald-400/60 p-4 text-left shadow-lg">
-        <div class="flex items-start gap-3">
-          <div class="w-8 h-8 rounded-full bg-emerald-400 text-rose-950 flex items-center justify-center shrink-0 mt-0.5">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
-              <polyline points="20 6 9 17 4 12"/>
-            </svg>
-          </div>
-          <div>
-            <h4 class="font-display text-lg text-emerald-300">VIP Guest Pass Ready!</h4>
-            <p id="confirmation-details" class="text-xs text-white mt-1 leading-relaxed"></p>
-            <p class="text-[11px] text-amber-200 mt-2">
-              Screenshot this pass + your Swish receipt for check-in at <strong>The South Indian</strong> (Sat, 19th Dec at 17:00).
-            </p>
-          </div>
-        </div>
       </div>
     </div>
 
@@ -876,8 +833,9 @@
     contactEmail: "comedynightswithdesis@gmail.com"
   };
 
-  let currentTickets = 2;
+  let currentTickets = 1;
   let toastTimer = null;
+  let confirmNudgeTimer = null;
 
   /**
    * Same Type A payload as the working swish-qr.jpeg barcode: A+46767541842
@@ -910,8 +868,10 @@
       document.execCommand("copy");
       document.body.removeChild(input);
       showToast(`${value} copied — paste in Swish`);
+      nudgeConfirmAfterPayment();
     } catch (err) {
       showToast(`Open Swish and pay ${value}`);
+      nudgeConfirmAfterPayment();
     }
   }
 
@@ -922,6 +882,7 @@
   function openSwishApp() {
     const totalSEK = currentTickets * CONFIG.ticketPriceSEK;
     showToast(`Opening Swish — pay ${CONFIG.swishNumberDisplay}, enter ${totalSEK} SEK`);
+    nudgeConfirmAfterPayment();
 
     // Prefer a real <a> navigation — more reliable for iOS Universal Links than location.href alone
     const url = buildSwishOpenUrl();
@@ -944,20 +905,9 @@
    */
   window.addEventListener("DOMContentLoaded", () => {
     try {
-      const accessKeyInput = document.getElementById("web3forms-access-key");
-      if (accessKeyInput) accessKeyInput.value = CONFIG.web3formsAccessKey;
-
       document.querySelectorAll(".js-ticket-price").forEach((el) => {
         el.textContent = CONFIG.ticketPriceSEK;
       });
-
-      const ticketSelect = document.getElementById("guest-tickets");
-      if (ticketSelect) {
-        Array.from(ticketSelect.options).forEach((opt) => {
-          const count = parseInt(opt.value, 10);
-          opt.textContent = `${count} ${count === 1 ? "Ticket" : "Tickets"} (${count * CONFIG.ticketPriceSEK} SEK)`;
-        });
-      }
 
       // Fill contact + Swish number display from CONFIG (same as barcode)
       const phoneLink = document.getElementById("contact-phone-link");
@@ -980,6 +930,28 @@
       console.error("Initialization error:", err);
     }
   });
+
+  /**
+   * Scroll to the post-payment confirmation form (step 3)
+   */
+  function scrollToConfirmForm() {
+    const section = document.getElementById("confirm-spot-section");
+    if (!section) return;
+    section.scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => {
+      document.getElementById("guest-email")?.focus({ preventScroll: true });
+    }, 450);
+  }
+
+  /**
+   * After a payment action, remind people to grab their door pass
+   */
+  function nudgeConfirmAfterPayment() {
+    if (confirmNudgeTimer) clearTimeout(confirmNudgeTimer);
+    confirmNudgeTimer = setTimeout(() => {
+      showToast("Paid? Enter your email for a door pass");
+    }, 2800);
+  }
 
   /**
    * Show sleek Bollywood gold toast notification
@@ -1063,14 +1035,7 @@
   }
 
   /**
-   * Sync Swish message helper with typed name if available
-   */
-  function syncMessageWithName() {
-    renderTicketTotals();
-  }
-
-  /**
-   * Update UI totals, Swish prefill link, and dynamic QR across the payment tab
+   * Update UI totals, Swish message preview, and door-pass ticket hint
    */
   function renderTicketTotals() {
     const totalSEK = currentTickets * CONFIG.ticketPriceSEK;
@@ -1078,9 +1043,7 @@
     document.getElementById("total-sek-display").textContent = `${totalSEK} SEK`;
     document.getElementById("step-total-sek").textContent = `${totalSEK} SEK`;
 
-    const typedName = (document.getElementById("guest-name")?.value || "").trim();
-    const displaySuffix = typedName ? typedName : "[Your Name]";
-    const formattedMessage = `${currentTickets}x Comedy Dec 19 - ${displaySuffix}`;
+    const formattedMessage = `${currentTickets}x Comedy Dec 19 - [Your Name]`;
 
     document.getElementById("swish-message-preview").textContent = formattedMessage;
     document.getElementById("hidden-msg-input").value = formattedMessage;
@@ -1089,9 +1052,9 @@
     const amountHint = document.getElementById("qr-amount-hint");
     if (amountHint) amountHint.textContent = `${totalSEK} SEK`;
 
-    const guestTicketsSelect = document.getElementById("guest-tickets");
-    if (guestTicketsSelect && currentTickets <= 5) {
-      guestTicketsSelect.value = String(currentTickets);
+    const ticketHint = document.getElementById("confirm-ticket-hint");
+    if (ticketHint) {
+      ticketHint.textContent = `${currentTickets} × ${CONFIG.ticketPriceSEK} SEK = ${totalSEK} SEK`;
     }
   }
 
@@ -1118,6 +1081,8 @@
     } catch (err) {
       console.error("Message copy failed:", err);
     }
+
+    nudgeConfirmAfterPayment();
 
     const orig = copyMsgLabel.textContent;
     copyMsgLabel.textContent = "Copied!";
@@ -1147,7 +1112,20 @@
   }
 
   /**
-   * Handle 'Confirm Your Spot' — email organizer via Web3Forms, then show VIP pass
+   * Fetch with a hard timeout so the UI never hangs on a slow email API
+   */
+  async function fetchWithTimeout(url, options, timeoutMs = 10000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fetch(url, { ...options, signal: controller.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  /**
+   * Notify organizer via Web3Forms, then show on-screen door pass
    */
   async function handleSeatConfirmation(event) {
     event.preventDefault();
@@ -1155,47 +1133,50 @@
     const form = document.getElementById("rsvp-form");
     const submitBtn = document.getElementById("rsvp-submit-btn");
     const statusEl = document.getElementById("rsvp-form-status");
-    const name = document.getElementById("guest-name").value.trim();
-    const contact = document.getElementById("guest-contact").value.trim();
-    const tickets = parseInt(document.getElementById("guest-tickets").value, 10);
+    const email = document.getElementById("guest-email").value.trim();
+    const tickets = currentTickets;
     const total = tickets * CONFIG.ticketPriceSEK;
 
-    const looksLikeEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      statusEl.classList.remove("hidden", "text-emerald-300", "text-amber-200");
+      statusEl.classList.add("text-rose-300");
+      statusEl.textContent = "Enter a valid email address.";
+      return;
+    }
 
-    const payload = {
+    const organizerPayload = {
       access_key: CONFIG.web3formsAccessKey,
-      subject: `New Swish Guest: ${name} — ${tickets} ticket${tickets === 1 ? "" : "s"} (${total} SEK)`,
+      subject: `New Swish Guest: ${email} — ${tickets} ticket${tickets === 1 ? "" : "s"} (${total} SEK)`,
       from_name: "Comedy Night Guest List",
-      name,
-      contact,
+      email,
       tickets: `${tickets}`,
       amount_sek: `${total}`,
       show: "Comedy Night with Desis — Hindi Stand-Up (Sat 19 Dec 2026, 17:00)",
       venue: "The South Indian, Rådmansgatan 52, Stockholm",
-      message: `${name} confirmed ${tickets} ticket(s) for ${total} SEK via Swish. Contact: ${contact}`
+      message: `${email} confirmed ${tickets} ticket(s) for ${total} SEK via Swish.`
     };
-    // Web3Forms uses `email` as reply-to when present
-    if (looksLikeEmail) payload.email = contact;
 
     submitBtn.disabled = true;
-    submitBtn.textContent = "Sending confirmation…";
+    submitBtn.textContent = "Sending…";
     statusEl.classList.remove("hidden", "text-emerald-300", "text-rose-300");
     statusEl.classList.add("text-amber-200");
-    statusEl.textContent = "Saving your spot — please wait…";
+    statusEl.textContent = "Creating your door pass…";
 
     try {
-      const response = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json"
+      const organizerRes = await fetchWithTimeout(
+        "https://api.web3forms.com/submit",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(organizerPayload)
         },
-        body: JSON.stringify(payload)
-      });
-      const result = await response.json();
+        10000
+      );
 
-      if (!response.ok || !result.success) {
-        throw new Error(result.message || "Could not send confirmation email.");
+      const organizerResult = await organizerRes.json().catch(() => ({}));
+
+      if (!organizerRes.ok || !organizerResult.success) {
+        throw new Error(organizerResult.message || "Could not save your spot.");
       }
 
       const box = document.getElementById("booking-confirmation-box");
@@ -1203,9 +1184,8 @@
 
       details.innerHTML = `
         <strong>Show:</strong> Comedy Night with Desis (Hindi Stand-Up)<br/>
-        <strong>Guest:</strong> ${escapeHtml(name)}<br/>
         <strong>Admits:</strong> ${tickets} ${tickets === 1 ? "Person" : "People"} (${total} SEK via Swish)<br/>
-        <strong>Contact:</strong> ${escapeHtml(contact)}
+        <strong>Email:</strong> ${escapeHtml(email)}
       `;
 
       box.classList.remove("hidden");
@@ -1213,20 +1193,21 @@
 
       statusEl.classList.remove("text-amber-200", "text-rose-300");
       statusEl.classList.add("text-emerald-300");
-      statusEl.textContent = "You're on the guest list — check your inbox if you used an email.";
-      showToast("Your Bollywood VIP Guest Pass is ready!");
+      statusEl.textContent = "Door pass ready — screenshot it for the door.";
+      showToast("Door pass ready!");
       form.reset();
-      document.getElementById("guest-tickets").value = String(Math.min(tickets, 5));
       renderTicketTotals();
     } catch (err) {
-      console.error("Web3Forms error:", err);
+      console.error("Confirmation error:", err);
       statusEl.classList.remove("text-amber-200", "text-emerald-300");
       statusEl.classList.add("text-rose-300");
-      statusEl.textContent = "Could not send confirmation. Check your connection and try again.";
-      showToast("Confirmation failed — please try again.");
+      statusEl.textContent = err.name === "AbortError"
+        ? "Timed out — check your connection and try again."
+        : "Could not create door pass. Check your connection and try again.";
+      showToast("Something went wrong — try again.");
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = "Confirm My Spot";
+      submitBtn.textContent = "Get door pass";
     }
   }
 
