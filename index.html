@@ -866,55 +866,59 @@
   let toastTimer = null;
 
   /**
-   * Convert a Swedish mobile / Swish number to international digits without "+"
-   * e.g. 0737308509 → 46737308509 (required by Swish payment links)
+   * Digits-only Swish number as stored in CONFIG (e.g. 0737308509)
    */
-  function toSwishInternationalNumber(raw) {
-    const digits = String(raw || "").replace(/\D/g, "");
-    if (digits.startsWith("46")) return digits;
-    if (digits.startsWith("0")) return `46${digits.slice(1)}`;
-    return digits;
+  function getSwishPayeeDigits() {
+    return String(CONFIG.swishNumberRaw || "").replace(/\D/g, "");
   }
 
   /**
-   * Simple Swish link — number only, no amount/message locked
+   * Build a Swish app deep-link that pre-fills the payee only (no amount locked).
+   * Format: swish://payment?data=<url-encoded JSON>
+   * This is what the Swish app accepts on phones; app.swish.nu was showing "Incorrect link".
    */
   function buildSwishOpenUrl() {
-    const sw = toSwishInternationalNumber(CONFIG.swishNumberRaw);
-    return `https://app.swish.nu/1/p/sw/?sw=${sw}`;
+    const payload = {
+      version: 1,
+      payee: { value: getSwishPayeeDigits() }
+    };
+    return `swish://payment?data=${encodeURIComponent(JSON.stringify(payload))}`;
   }
 
   /**
-   * Open Swish app with the receiver number pre-filled.
-   * On phones with Swish installed this deep-links into the app.
-   * If Swish doesn't open (desktop / no app), copy the number as a fallback.
+   * Copy Swish number to clipboard (fallback when deep-link fails)
+   */
+  function copySwishNumberFallback() {
+    try {
+      const input = document.createElement("input");
+      input.value = getSwishPayeeDigits();
+      input.setAttribute("readonly", "");
+      input.style.position = "absolute";
+      input.style.left = "-9999px";
+      document.body.appendChild(input);
+      input.select();
+      input.setSelectionRange(0, 99999);
+      document.execCommand("copy");
+      document.body.removeChild(input);
+      showToast(`Swish number ${getSwishPayeeDigits()} copied — paste in Swish`);
+    } catch (err) {
+      showToast(`Open Swish and pay ${getSwishPayeeDigits()}`);
+    }
+  }
+
+  /**
+   * Open Swish with the receiver number pre-filled (amount left blank for the payer).
    */
   function openSwishApp() {
-    const url = buildSwishOpenUrl();
     const totalSEK = currentTickets * CONFIG.ticketPriceSEK;
     showToast(`Opening Swish — enter ${totalSEK} SEK`);
 
-    // Deep-link into Swish (works on iOS/Android with the app installed)
-    window.location.href = url;
+    window.location.href = buildSwishOpenUrl();
 
-    // If we're still here after a moment, Swish likely didn't open
+    // If still on this page, deep-link failed — copy number instead
     setTimeout(() => {
       if (document.hidden) return;
-      try {
-        const input = document.createElement("input");
-        input.value = CONFIG.swishNumberRaw;
-        input.setAttribute("readonly", "");
-        input.style.position = "absolute";
-        input.style.left = "-9999px";
-        document.body.appendChild(input);
-        input.select();
-        input.setSelectionRange(0, 99999);
-        document.execCommand("copy");
-        document.body.removeChild(input);
-        showToast(`Swish number ${CONFIG.swishNumberRaw} copied — paste in Swish`);
-      } catch (err) {
-        showToast(`Open Swish and pay ${CONFIG.swishNumberRaw}`);
-      }
+      copySwishNumberFallback();
     }, 1800);
   }
 
